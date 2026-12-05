@@ -12,6 +12,7 @@ import {
   EdgeBlockedError,
   McpToolError,
   fetchBounded,
+  messageOf,
   parseCookieHeader,
 } from '@chrischall/mcp-utils';
 import type { EventbriteTransport, FetchResult } from './transport.js';
@@ -292,10 +293,6 @@ export function toCompactEvent(ev: Record<string, unknown>): CompactEvent {
   return out;
 }
 
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
 /**
  * Run the bridge fallback; if it fails too, name the token-API failure that
  * sent us there. Otherwise the caller sees only the bridge's error and is
@@ -309,7 +306,7 @@ async function withApiContext<T>(apiError: unknown, run: () => Promise<T>): Prom
     if (apiError === undefined) throw e;
     const hint = e instanceof McpToolError ? e.hint : undefined;
     throw new McpToolError(
-      `${errorText(e)} (Tried the token API first; it failed with: ${errorText(apiError)})`,
+      `${messageOf(e)} (Tried the token API first; it failed with: ${messageOf(apiError)})`,
       { cause: e, ...(hint !== undefined ? { hint } : {}) }
     );
   }
@@ -402,7 +399,7 @@ export class DiscoveryClient {
         apiError = e;
         console.error(
           '[eventbrite-mcp] token-API search failed, falling back to the browser bridge:',
-          errorText(e)
+          messageOf(e)
         );
       }
     }
@@ -466,7 +463,7 @@ export class DiscoveryClient {
         apiError = e;
         console.error(
           '[eventbrite-mcp] token-API event batch failed, falling back to the browser bridge:',
-          errorText(e)
+          messageOf(e)
         );
       }
     }
@@ -505,7 +502,7 @@ export class DiscoveryClient {
       if (isUsableBrowsePage(direct)) return direct;
       failure = `HTTP ${direct.status} without a placeId (WAF block or drift)`;
     } catch (e) {
-      failure = e instanceof Error ? e.message : String(e);
+      failure = messageOf(e);
     }
 
     if (!this.transport) {

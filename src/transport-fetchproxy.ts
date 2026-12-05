@@ -14,15 +14,12 @@ import {
 } from '@chrischall/mcp-utils/fetchproxy';
 import type { EventbriteTransport } from './transport.js';
 
-// Re-export typed errors so callers importing from this module keep working.
-export {
-  FetchproxyBridgeDownError,
-  FetchproxyTimeoutError,
-} from '@chrischall/mcp-utils/fetchproxy';
-
-const DEFAULT_PORT = 37_149; // fleet-wide concentrator port — do NOT change
-
 export interface EventbriteTransportOptions {
+  /**
+   * Concentrator port override. Leave undefined for the fleet default
+   * (`FETCHPROXY_DEFAULT_PORT`, or `FETCHPROXY_WS_PORT` when set): the
+   * factory never forwards an undefined port.
+   */
   port?: number;
   /** MCP server version. Should match src/version.ts. */
   version: string;
@@ -42,7 +39,7 @@ export function createEventbriteTransport(
   opts: EventbriteTransportOptions
 ): SharedFetchproxyTransport & EventbriteTransport {
   const inner = createFetchproxyTransport<SharedFetchproxyTransport>({
-    port: opts.port ?? DEFAULT_PORT,
+    ...(opts.port !== undefined ? { port: opts.port } : {}),
     serverName: 'eventbrite-mcp',
     version: opts.version,
     // Declares domains + the csrftoken cookie scope, and derives the

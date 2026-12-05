@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ApiError, EdgeBlockedError, WriteOutcomeUnknownError } from '@chrischall/mcp-utils';
+import { ApiError, EdgeBlockedError, McpToolError, WriteOutcomeUnknownError } from '@chrischall/mcp-utils';
 
 // The client module reads env at construction time; set it before importing.
 process.env.EVENTBRITE_TOKEN = 'test-token';
@@ -23,6 +23,19 @@ describe('EventbriteClient', () => {
       await expect(client.request('GET', '/users/me/')).rejects.toThrow(
         'EVENTBRITE_TOKEN environment variable is required'
       );
+    } finally {
+      process.env.EVENTBRITE_TOKEN = orig;
+    }
+  });
+
+  it('reports a missing token as a no_credential McpToolError', async () => {
+    const orig = process.env.EVENTBRITE_TOKEN;
+    process.env.EVENTBRITE_TOKEN = '';
+    try {
+      const err = await new EventbriteClient().request('GET', '/users/me/').catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(McpToolError);
+      expect((err as McpToolError).kind).toBe('no_credential');
+      expect(new EventbriteClient().hasToken()).toBe(false);
     } finally {
       process.env.EVENTBRITE_TOKEN = orig;
     }

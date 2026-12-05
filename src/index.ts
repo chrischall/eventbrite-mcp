@@ -16,11 +16,14 @@ import { registerDiscoveryTools } from './tools/discovery.js';
 //    documented host serves the consumer search at
 //    POST /destination/search/ with a plain bearer token — no WAF, no CSRF,
 //    no browser. That is now the primary route, so discovery works in a
-//    a bridge-less deployment too. The bridge (port 37149, bound lazily) is kept as
-//    a FALLBACK for when no token is configured or the API route refuses.
+//    a bridge-less deployment too. The bridge (fleet concentrator port, bound
+//    lazily) is kept as a FALLBACK for when no token is configured or the API
+//    route refuses. EVENTBRITE_WS_PORT overrides the port; unset, it is
+//    undefined and the shared factory applies the fleet default.
+const port = readPortEnv('EVENTBRITE_WS_PORT');
 const transport = createEventbriteTransport({
   version: VERSION,
-  port: readPortEnv('EVENTBRITE_WS_PORT', 37_149),
+  ...(port !== undefined ? { port } : {}),
 });
 const discovery = new DiscoveryClient(transport, client);
 

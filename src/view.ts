@@ -41,24 +41,10 @@ const MEDIA_STRIP_NOTE =
  * caller memorise a map of which tools accept the vocabulary. An inconsistent
  * surface is its own defect, and worse than a rung that occasionally has
  * nothing to strip.
+ *
+ * `viewResponse` answers in the requested rung, only ever from a READ tool (a
+ * write's receipt has nothing to strip). Callers that have ALREADY projected
+ * pass `'full'`: media-stripping a hand-written projection on the way out is
+ * the un-grounded-overrules-grounded error.
  */
-const kit = createViewKit(EB_VIEWS, { note: MEDIA_STRIP_NOTE });
-
-export const viewArg: (note?: string) => ReturnType<typeof kit.viewArg> = kit.viewArg;
-
-/**
- * Answer in the requested rung.
- *
- * Only ever called from a READ tool. A write's response is a receipt — an id,
- * a status — with nothing to strip and everything to keep.
- *
- * Callers that have ALREADY projected pass `'full'`: the value is theirs to
- * hand back whole, and media-stripping a hand-written projection on the way
- * out is exactly the un-grounded-overrules-grounded error.
- *
- * `@chrischall/mcp-utils`' `createViewKit` (fleet-audit#1348): compact strips
- * media URLs, `full` hands the value back whole; both minified.
- */
-export function viewResponse(view: string | undefined, data: unknown): ReturnType<typeof kit.viewResponse> {
-  return kit.viewResponse(view, data);
-}
+export const { viewArg, viewResponse } = createViewKit(EB_VIEWS, { note: MEDIA_STRIP_NOTE });

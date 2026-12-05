@@ -1,6 +1,6 @@
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { loadDotenvSafely, readEnvVar, createApiClient, ApiError, type ApiClient } from '@chrischall/mcp-utils';
+import { loadDotenvSafely, deferredEnv, createApiClient, type DeferredEnv, ApiError, type ApiClient } from '@chrischall/mcp-utils';
 
 // Load .env for local dev; silently skip if dotenv is unavailable (e.g. mcpb
 // bundle). `loadDotenvSafely` swallows a missing dotenv module and never lets
@@ -26,14 +26,14 @@ const SERVICE_NAME = 'Eventbrite';
  * consumer surface handled by `discovery.ts` via the browser bridge.
  */
 export class EventbriteClient {
-  private readonly token: string | null;
-  private readonly configError: Error | null;
+  /** The token, or `get()` throws a `no_credential` McpToolError naming the fix. */
+  private readonly token: DeferredEnv;
   private readonly api: ApiClient;
 
   /**
    * Defer the config error so the server can still start (and respond to the
    * host's install-time smoke test) when EVENTBRITE_TOKEN isn't set yet.
-   * Tool calls re-raise the error at request time.
+   * Tool calls re-raise the error at request time (mcp-utils `deferredEnv`).
    *
    * Optional constructor seam: a hosted per-user deployment builds one
    * client per request with that user's `token` injected. The stdio path
@@ -42,20 +42,17 @@ export class EventbriteClient {
    * global scope via the module singleton below.
    */
   constructor(opts?: { token?: string }) {
-    const token = opts?.token ?? readEnvVar('EVENTBRITE_TOKEN');
-    if (!token) {
-      this.token = null;
-      this.configError = new Error(
-        'EVENTBRITE_TOKEN environment variable is required (create a private token at https://www.eventbrite.com/platform/api-keys)'
-      );
-    } else {
-      this.token = token;
-      this.configError = null;
-    }
+    // An injected token is read through the same hardening as the env one
+    // (a blank injected token is unset, never a fallback to the environment).
+    this.token = deferredEnv('EVENTBRITE_TOKEN', {
+      message:
+        'EVENTBRITE_TOKEN environment variable is required (create a private token at https://www.eventbrite.com/platform/api-keys)',
+      ...(opts?.token !== undefined ? { env: { EVENTBRITE_TOKEN: opts.token } } : {}),
+    });
 
     this.api = createApiClient({
       baseUrl: BASE_URL,
-      getToken: () => this.requireToken(),
+      getToken: () => this.token.get(),
       serviceName: SERVICE_NAME,
       retry: { count: 1, delayMs: 2000 },
       timeout: 30_000,
@@ -74,12 +71,7 @@ export class EventbriteClient {
 
   /** Whether a token is configured. Never exposes the token itself. */
   hasToken(): boolean {
-    return this.token !== null;
-  }
-
-  private requireToken(): string {
-    if (this.configError) throw this.configError;
-    return this.token!;
+    return this.token.configured;
   }
 
   /**

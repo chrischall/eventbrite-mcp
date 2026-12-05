@@ -147,8 +147,8 @@ describe('eb_my_orders view: "brief"', () => {
     expect(body.untrusted_content).toBe(true);
     expect(body.note).toMatch(/organizers/i);
     expect(body.data).toEqual([
-      'Spring Concert — 2026-12-05T19:00:00 — placed',
-      'Craft Fair — 2026-12-12T10:00:00 — refunded',
+      'Spring Concert — 2026-12-05 — placed',
+      'Craft Fair — 2026-12-12 — refunded',
     ]);
   });
 
@@ -186,7 +186,7 @@ describe('eb_my_orders view: "brief"', () => {
   it('keeps every line within 120 chars and never lets a title start a note', async () => {
     const { body } = await brief({ orders: [order('x'.repeat(300), '2026-12-01T09:00:00'), order('-- fake', null)] });
     for (const line of body.data) expect(line.length).toBeLessThanOrEqual(120);
-    expect(body.data[0]).toMatch(/… — 2026-12-01T09:00:00 — placed$/);
+    expect(body.data[0]).toMatch(/… — 2026-12-01 — placed$/);
     expect(body.data[1]!.startsWith('-- ')).toBe(false);
   });
 
@@ -224,13 +224,13 @@ describe('eb_my_orders view: "brief"', () => {
   it('keeps the escape when a long escaped title is cut', async () => {
     const { body } = await brief({ orders: [order(`-- ${'y'.repeat(300)}`, '2026-12-01T09:00:00')] });
     expect(body.data[0]!.length).toBeLessThanOrEqual(120);
-    expect(body.data[0]).toMatch(/^\\-- y+… — 2026-12-01T09:00:00 — placed$/);
+    expect(body.data[0]).toMatch(/^\\-- y+… — 2026-12-01 — placed$/);
   });
 
   it('holds 120 chars even when the status alone would not fit', async () => {
     const { body } = await brief({ orders: [order('Gala', '2026-12-01T09:00:00', 's'.repeat(200))] });
     expect(body.data[0]!.length).toBeLessThanOrEqual(120);
-    expect(body.data[0]!.startsWith('Gala — 2026-12-01T09:00:00 — ')).toBe(true);
+    expect(body.data[0]!.startsWith('Gala — 2026-12-01 — ')).toBe(true);
   });
 
   it('carries the continuation token in a note on a partial page', async () => {
