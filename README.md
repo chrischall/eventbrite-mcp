@@ -42,13 +42,13 @@ Claude Code (`.mcp.json`):
 
 - Without `EVENTBRITE_TOKEN` the server still boots; account tools error
   helpfully on first use, and discovery tools work regardless.
-- For discovery tools: install ContextMint Bridge from its
-  [releases](https://github.com/nullnet-app/contextmint-bridge/releases)
-  (unzip the chrome zip and load it unpacked; use Chrome for now — Safari
-  support will ship inside the ContextMint app, which has no public download
-  yet), keep an eventbrite.com tab open, and approve the
-  one-time pair prompt (the prompt covers the `csrftoken` cookie read the
-  search POST needs). Run
+- For discovery tools without a token: install the ContextMint Bridge
+  extension (Chrome, or Safari via the ContextMint Bridge app; until the store
+  listings are public, use a build from its
+  [releases](https://github.com/nullnet-app/contextmint-bridge/releases)),
+  keep an eventbrite.com tab open, and approve the one-time 8-digit pair code
+  (`NNNN-NNNN`; the prompt covers the `csrftoken` cookie read the search POST
+  needs). Run
   `eb_healthcheck` to verify the hop (with no token it checks the bridge; with
   a token it checks the token).
 - ContextMint Bridge is the fetchproxy browser extension under its new name,
