@@ -27,10 +27,16 @@ function capturingServer() {
 }
 
 describe('createEventbriteTransport', () => {
-  it('binds the fleet-wide concentrator port 37149 by default', () => {
+  it('forwards no port by default, so @fetchproxy/server applies FETCHPROXY_WS_PORT ?? the fleet default', () => {
     const { captured, createServer } = capturingServer();
     createEventbriteTransport({ version: '0.0.0', createServer });
-    expect(captured.opts?.port).toBe(37_149);
+    expect(captured.opts?.port).toBeUndefined();
+  });
+
+  it('forwards an explicit port override (EVENTBRITE_WS_PORT)', () => {
+    const { captured, createServer } = capturingServer();
+    createEventbriteTransport({ version: '0.0.0', port: 37_150, createServer });
+    expect(captured.opts?.port).toBe(37_150);
   });
 
   it('declares eventbrite.com + the csrftoken cookie scope up front (single pairing)', () => {

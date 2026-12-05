@@ -41,5 +41,6 @@ them here):
   `credential_rejected`; a block page is `edge_blocked`); no token + bridge →
   the bridge arm, annotated that the token is missing; neither →
   `no_credential` without probing.
-- Version lives in `src/version.ts` alone (single `x-release-please-version`
-  marker); `index.ts` imports it.
+- Versions, version-carrying files and release rules: see
+  `chrischall/workflows` `docs/fleet-conventions.md` (this repo's only plain
+  marker file is `src/version.ts`).
