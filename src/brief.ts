@@ -1,13 +1,17 @@
 import {
   BRIEF_MAX,
+  BRIEF_MORE,
+  BRIEF_NONE,
   asRecord,
   asString,
   briefDate,
   briefLine,
+  briefNote,
   briefNotes,
   briefResult,
 } from '@chrischall/mcp-utils';
 import type { CallToolResult } from '@modelcontextprotocol/server';
+import type { RangedOrders } from './order-range.js';
 
 /**
  * The `view: "brief"` rung (mcp-host context-groups contract) for
@@ -24,15 +28,30 @@ const WHO_WROTE = 'Event names are written by the events’ organizers.';
 
 const obj = (v: unknown): Record<string, unknown> => asRecord(v) ?? {};
 
+/**
+ * The day an order's event starts, or `no date`. `local` is a zone-less wall
+ * time, so its date is kept as written. The brief line prints this and a date
+ * range filters on it, so the two cannot disagree.
+ */
+export function orderDate(order: unknown): string {
+  const start = obj(obj(obj(order).event).start);
+  return briefDate(start.local ?? start.utc);
+}
+
+/** The note carrying the next page's token, when it fits whole. */
+function nextNote(continuation: unknown): string[] {
+  const token = asString(continuation, { trim: true });
+  const next = token && `-- next: continuation=${token}`;
+  return next && next.length <= BRIEF_MAX ? [next] : [];
+}
+
 /** One order as a brief line. */
 export function orderBriefLine(order: unknown): string {
   const o = obj(order);
   const event = obj(o.event);
-  const start = obj(event.start);
   return briefLine({
     title: asString(obj(event.name).text) ?? asString(event.name),
-    // `local` is a zone-less wall time, so its date is kept as written.
-    date: briefDate(start.local ?? start.utc),
+    date: orderDate(order),
     status: event.status === 'canceled' ? 'event canceled' : (asString(o.status) ?? 'unknown'),
   });
 }
@@ -48,12 +67,23 @@ export function ordersBrief(data: unknown): CallToolResult {
     orders.map(orderBriefLine),
     partial ? { more: true, ...(total !== undefined ? { total } : {}) } : {},
   );
-  if (partial) {
-    const token = asString(page.continuation, { trim: true });
-    const next = token && `-- next: continuation=${token}`;
-    if (next && next.length <= BRIEF_MAX) lines.push(next);
-  }
+  if (partial) lines.push(...nextNote(page.continuation));
   // `lines` already carries its notes, so briefResult's own briefNotes pass
   // over this non-empty list adds nothing.
+  return briefResult(lines, { whoWrote: WHO_WROTE });
+}
+
+/**
+ * The brief answer for a date range, read over many pages. A partial read says
+ * `-- more`, not `-- N of M shown`: Eventbrite's total counts every order, not
+ * the ones in the range. It never says `-- none`, which it cannot know.
+ */
+export function rangedOrdersBrief({ orders, undated, complete, continuation }: RangedOrders): CallToolResult {
+  const lines = orders.map(orderBriefLine);
+  if (complete && lines.length === 0) lines.push(BRIEF_NONE);
+  if (undated > 0) {
+    lines.push(briefNote(`${undated} order${undated === 1 ? '' : 's'} with no event date not shown`));
+  }
+  if (!complete) lines.push(BRIEF_MORE, ...nextNote(continuation));
   return briefResult(lines, { whoWrote: WHO_WROTE });
 }

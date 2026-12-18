@@ -21,7 +21,7 @@ Endpoints used by this MCP (all GET):
 | Path | Notes |
 | --- | --- |
 | `/users/me/` | id, name, emails[] — live-verified |
-| `/users/me/orders/?expand=event&time_filter=…` | attendee orders; envelope live-verified |
+| `/users/me/orders/?expand=event&time_filter=…` | attendee orders; envelope live-verified. No date-range parameter is known, so `eb_my_orders` applies `start`/`end` itself, page by page |
 | `/users/me/organizations/` | envelope live-verified |
 | `/organizations/{id}/events/?status=…&order_by=…` | organizer events |
 | `/organizations/{id}/attendees/?status=…` | organizer attendees |
