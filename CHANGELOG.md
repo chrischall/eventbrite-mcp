@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.0](https://github.com/chrischall/eventbrite-mcp/compare/v1.2.0...v1.3.0) (2026-12-18)
+
+
+### Features
+
+* **orders:** filter eb_my_orders by a date range ([#155](https://github.com/chrischall/eventbrite-mcp/issues/155)) ([6b7a1b3](https://github.com/chrischall/eventbrite-mcp/commit/6b7a1b379f2e19dcd2974bd42ed378f7b99035f0))
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#151](https://github.com/chrischall/eventbrite-mcp/issues/151)) ([174fffa](https://github.com/chrischall/eventbrite-mcp/commit/174fffac47854d9a992f808f45fdfd80a20a06c4))
+* **deps:** Bump @chrischall/mcp-utils ([3b88ce8](https://github.com/chrischall/eventbrite-mcp/commit/3b88ce8364d9551b5ec2978593315a6924a042b0))
+* **deps:** Bump @chrischall/mcp-utils from 3.3.1 to 3.4.0 in the production-dependencies group ([#140](https://github.com/chrischall/eventbrite-mcp/issues/140)) ([3b88ce8](https://github.com/chrischall/eventbrite-mcp/commit/3b88ce8364d9551b5ec2978593315a6924a042b0))
+* **deps:** Bump @modelcontextprotocol/server from 2.4.0 to 2.5.0 in the production-dependencies group across 1 directory ([#154](https://github.com/chrischall/eventbrite-mcp/issues/154)) ([9302ea7](https://github.com/chrischall/eventbrite-mcp/commit/9302ea76afa4fddf3e9d99664f3d61d17df8f113))
+* **deps:** Bump the production-dependencies group with 2 updates ([#144](https://github.com/chrischall/eventbrite-mcp/issues/144)) ([62d633f](https://github.com/chrischall/eventbrite-mcp/commit/62d633f01c66626eefdde5364b3383a9643311c4))
+* **deps:** Bump the production-dependencies group with 2 updates ([#152](https://github.com/chrischall/eventbrite-mcp/issues/152)) ([fa61fc4](https://github.com/chrischall/eventbrite-mcp/commit/fa61fc40a11ef3034e8a146ac5d7df789fe12420))
+* **deps:** Bump the production-dependencies group with 3 updates ([#143](https://github.com/chrischall/eventbrite-mcp/issues/143)) ([cc6914f](https://github.com/chrischall/eventbrite-mcp/commit/cc6914f9a2acc487fa12866867845fa7cb896217))
+* **deps:** Bump the security group across 1 directory with 2 updates ([#148](https://github.com/chrischall/eventbrite-mcp/issues/148)) ([a9a243a](https://github.com/chrischall/eventbrite-mcp/commit/a9a243a8e0386f52e6933b3fadbf86f77fb42433))
+
 ## [1.2.0](https://github.com/chrischall/eventbrite-mcp/compare/v1.1.10...v1.2.0) (2026-11-04)
 
 
