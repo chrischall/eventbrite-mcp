@@ -85,8 +85,15 @@ every tool sits in the **family** group:
   `-- N of M shown` / `-- more` when the page is partial, followed by
   `-- next: continuation=<token>` — pass that token back as `continuation`
   for the next page. No subject (one
-  token is one account) and no date range (Eventbrite filters orders by
-  upcoming/past only).
+  token is one account).
+- **Date range:** it is a *ranged* read. `start` / `end` (`YYYY-MM-DD`, both
+  inclusive, either optional) keep the orders whose event starts in the range,
+  on the date the line prints; an event that began earlier and is still
+  running is not in it. Eventbrite filters orders by upcoming/past only, so
+  the tool reads the pages itself, up to 10 per call. If that was not all, it
+  ends with `-- more` and the `-- next:` token; pass the token with the same
+  dates. Orders with no event date are counted in one note
+  (`-- 2 orders with no event date not shown`).
 - **Nothing answers what's-new or what's-due**; every other tool is a
   `lookup` (events, venues, organizers, organization reports, event search).
 - **A compound ask** looks like "what tickets do we have coming up … and

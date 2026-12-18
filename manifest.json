@@ -79,7 +79,7 @@
     },
     {
       "name": "eb_my_orders",
-      "description": "List the authenticated user's ticket orders (attendee side), with the event expanded"
+      "description": "List the authenticated user's ticket orders (attendee side), with the event expanded, optionally only events starting in a date range"
     },
     {
       "name": "eb_my_organizations",

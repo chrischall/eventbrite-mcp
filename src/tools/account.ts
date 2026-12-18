@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { briefWindowParams } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { viewArg, viewResponse } from '../view.js';
 import type { EventbriteClient } from '../client.js';
 import { enc, qs, schemaContinuation } from './params.js';
 import { LOOKUP_META, TICKET_ALIASES, familyMeta } from './hints.js';
-import { ordersBrief } from '../brief.js';
+import { ordersBrief, rangedOrdersBrief } from '../brief.js';
+import { checkRange, rangeTimeFilter, readOrdersInRange } from '../order-range.js';
 
 /**
  * Account-side tools on the documented API (`eventbriteapi.com/v3`, bearer
@@ -35,10 +37,16 @@ export function registerAccountTools(server: McpServer, deps: { client: Eventbri
     {
       description:
         "List the authenticated user's ticket orders (attendee side), with the event expanded. time_filter narrows to upcoming or past events. " +
+        'start/end (YYYY-MM-DD, both inclusive, either optional) keep only orders whose event starts in that range, on the event\'s own local date, reading up to 10 pages; ' +
+        'a range includes events already over unless time_filter says otherwise, and orders with no event date are counted, not listed. ' +
         'view:"brief" answers one line per order — event name — start date (YYYY-MM-DD) or "no date" — order status — inside the untrusted-data envelope, ' +
-        'upcoming orders only unless time_filter says otherwise; a partial page ends with a "-- next: continuation=<token>" note to pass back as continuation.',
+        'upcoming orders only unless time_filter or a date range says otherwise; a partial page ends with a "-- next: continuation=<token>" note to pass back as continuation.',
       annotations: { readOnlyHint: true, openWorldHint: true },
-      _meta: familyMeta('whats-on', { canonical: true, aliases: TICKET_ALIASES }),
+      _meta: familyMeta('whats-on', {
+        canonical: true,
+        when: { start: 'start', end: 'end' },
+        aliases: TICKET_ALIASES,
+      }),
       inputSchema: z.object({
         view: z
           .enum(['compact', 'full', 'brief'])
@@ -50,16 +58,33 @@ export function registerAccountTools(server: McpServer, deps: { client: Eventbri
         time_filter: z
           .enum(['all', 'current_future', 'past'])
           .optional()
-          .describe('Filter orders by event time (default all; current_future under view:"brief")'),
+          .describe('Filter orders by event time (default all; current_future under view:"brief" with no date range)'),
+        ...briefWindowParams(),
         continuation: schemaContinuation,
       }),
     },
-    async ({ time_filter, continuation, view }) => {
-      const params = new URLSearchParams({ expand: 'event' });
-      const filter = time_filter ?? (view === 'brief' ? 'current_future' : undefined);
-      if (filter) params.set('time_filter', filter);
-      if (continuation) params.set('continuation', continuation);
-      const data = await client.request('GET', `/users/me/orders/?${params}`);
+    async ({ time_filter, start, end, continuation, view }) => {
+      const ranged = start !== undefined || end !== undefined;
+      const range = { start, end };
+      if (ranged) checkRange(range);
+      const fallback = ranged ? rangeTimeFilter(range) : view === 'brief' ? 'current_future' : undefined;
+      const filter = time_filter ?? fallback;
+      const fetchPage = (token: string | undefined) => {
+        const params = new URLSearchParams({ expand: 'event' });
+        if (filter) params.set('time_filter', filter);
+        if (token) params.set('continuation', token);
+        return client.request('GET', `/users/me/orders/?${params}`);
+      };
+      if (ranged) {
+        const read = await readOrdersInRange(fetchPage, range, continuation);
+        if (view === 'brief') return rangedOrdersBrief(read);
+        return viewResponse(view, {
+          orders: read.orders,
+          pagination: read.pagination,
+          range: { ...range, complete: read.complete, undated_omitted: read.undated },
+        });
+      }
+      const data = await fetchPage(continuation);
       if (view === 'brief') return ordersBrief(data);
       return viewResponse(view, data);
     },
