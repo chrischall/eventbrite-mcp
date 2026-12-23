@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/chrischall/eventbrite-mcp/compare/v1.3.0...v1.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#156](https://github.com/chrischall/eventbrite-mcp/issues/156)) ([787b0e9](https://github.com/chrischall/eventbrite-mcp/commit/787b0e938f1a3d76b946cff2a0aeb2d25447045b))
+* **deps:** bump the MCP SDK to 2.6.0 ([#158](https://github.com/chrischall/eventbrite-mcp/issues/158)) ([07cd450](https://github.com/chrischall/eventbrite-mcp/commit/07cd450b8421f390538b2b42713e8d0d430b10e9))
+
 ## [1.3.0](https://github.com/chrischall/eventbrite-mcp/compare/v1.2.0...v1.3.0) (2026-12-18)
 
 
