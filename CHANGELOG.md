@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/chrischall/eventbrite-mcp/compare/v1.3.1...v1.3.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** Bump @fetchproxy/server from 3.9.0 to 3.10.0 in the production-dependencies group ([#160](https://github.com/chrischall/eventbrite-mcp/issues/160)) ([a9c3d2a](https://github.com/chrischall/eventbrite-mcp/commit/a9c3d2a7aee5b8882d09da2612b3fca352a8d3a4))
+
 ## [1.3.1](https://github.com/chrischall/eventbrite-mcp/compare/v1.3.0...v1.3.1) (2026-12-23)
 
 
